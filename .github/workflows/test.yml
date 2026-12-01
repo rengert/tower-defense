@@ -4,10 +4,17 @@ on:
   push:
     branches: ["**"]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: ["**"]
+
+# Ältere Läufe desselben PRs/Branches abbrechen, sobald ein neuer Push kommt
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
+    if: ${{ !github.event.pull_request.draft }}
     name: Run Unit Tests
     runs-on: ubuntu-latest
     permissions:
